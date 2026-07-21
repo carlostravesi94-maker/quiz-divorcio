@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcula tu nivel de complejidad de divorcio</title>
+<meta name="description" content="Responde 8 preguntas y descubre qué tan sencillo o complejo sería tu divorcio en Baja California. Recibe un diagnóstico personalizado gratis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16232C;
+  --ink-soft:#41525E;
+  --paper:#F2F5F6;
+  --card:#FFFFFF;
+  --line:#D9E1E4;
+  --teal:#0E7C7B;
+  --teal-dark:#0A5C5B;
+  --teal-soft:#E3F0EF;
+  --verde:#2E9E5B;
+  --ambar:#DFA226;
+  --rojo:#C94F3D;
+  --radius:18px;
+  --shadow:0 8px 30px rgba(22,35,44,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Instrument Sans',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque',serif}
+button{font-family:inherit;cursor:pointer}
+
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+
+/* ---------- Header ---------- */
+header{
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+  background:var(--card);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Bricolage Grotesque',serif;
+  font-weight:700;font-size:1.05rem;letter-spacing:.2px;
+}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--teal);color:#fff;
+  display:grid;place-items:center;
+  font-size:1.05rem;font-weight:800;
+}
+.brand small{
+  display:block;font-family:'Instrument Sans',sans-serif;
+  font-weight:500;font-size:.72rem;color:var(--ink-soft);letter-spacing:.4px;
+}
+
+/* ---------- Panels / stages ---------- */
+.stage{display:none;animation:fadeUp .45s ease both}
+.stage.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ---------- Hero ---------- */
+.hero{padding:48px 0 40px;text-align:center}
+.eyebrow{
+  display:inline-block;background:var(--teal-soft);color:var(--teal-dark);
+  font-weight:600;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:6px 14px;border-radius:999px;margin-bottom:18px;
+}
+.hero h1{
+  font-size:clamp(1.9rem,6vw,2.7rem);
+  font-weight:800;line-height:1.12;letter-spacing:-.01em;
+  margin-bottom:14px;
+}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{color:var(--ink-soft);max-width:460px;margin:0 auto 26px;font-size:1.02rem}
+.hero-meta{
+  display:flex;justify-content:center;gap:22px;flex-wrap:wrap;
+  margin-top:22px;color:var(--ink-soft);font-size:.85rem;font-weight:500;
+}
+.hero-meta span::before{content:"✓ ";color:var(--teal);font-weight:700}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--teal);color:#fff;border:none;
+  font-size:1.05rem;font-weight:600;
+  padding:16px 34px;border-radius:999px;
+  box-shadow:0 6px 18px rgba(14,124,123,.35);
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.btn:hover{background:var(--teal-dark);transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.secondary{
+  background:var(--card);color:var(--teal-dark);
+  border:2px solid var(--teal);box-shadow:none;
+}
+.btn.secondary:hover{background:var(--teal-soft)}
+
+/* ---------- Gauge (signature) ---------- */
+.gauge-box{margin:0 auto 8px;width:min(300px,80vw)}
+.gauge-label{
+  text-align:center;font-size:.78rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);
+  margin-top:-6px;
+}
+#gaugeFill{transition:stroke-dashoffset .6s ease,stroke .6s ease}
+
+/* ---------- Quiz ---------- */
+.quiz{padding:34px 0 60px}
+.progress-row{
+  display:flex;align-items:center;gap:14px;margin-bottom:8px;
+}
+.progress-track{
+  flex:1;height:12px;background:var(--line);border-radius:999px;overflow:hidden;
+}
+.progress-bar{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--teal),#3AA6A5);
+  transition:width .5s ease;
+}
+.progress-pct{
+  font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:1rem;
+  color:var(--teal-dark);min-width:48px;text-align:right;
+}
+.step-count{font-size:.82rem;color:var(--ink-soft);margin-bottom:24px}
+
+.qcard{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:30px 26px;
+}
+.qcard h2{font-size:1.35rem;font-weight:700;line-height:1.3;margin-bottom:20px}
+.opts{display:grid;gap:12px}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  width:100%;text-align:left;
+  background:var(--paper);border:2px solid transparent;
+  border-radius:14px;padding:15px 18px;
+  font-size:1rem;font-weight:500;color:var(--ink);
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.opt:hover{border-color:var(--teal);background:var(--teal-soft)}
+.opt:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.opt:active{transform:scale(.98)}
+.opt .dot{
+  width:26px;height:26px;flex:0 0 26px;border-radius:50%;
+  border:2px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:.8rem;color:#fff;
+}
+.opt.picked{border-color:var(--teal);background:var(--teal-soft)}
+.opt.picked .dot{background:var(--teal);border-color:var(--teal)}
+.qnote{font-size:.82rem;color:var(--ink-soft);margin-top:16px}
+.back-link{
+  background:none;border:none;color:var(--ink-soft);
+  font-size:.88rem;font-weight:500;margin-top:18px;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.back-link:hover{color:var(--ink)}
+
+/* ---------- Unlock ---------- */
+.unlock{padding:56px 0;text-align:center}
+.unlock-badge{
+  width:88px;height:88px;margin:0 auto 20px;border-radius:50%;
+  background:var(--teal-soft);display:grid;place-items:center;
+  font-size:2.4rem;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;
+}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.unlock h2{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:800;margin-bottom:10px}
+.unlock p{color:var(--ink-soft);max-width:440px;margin:0 auto 24px}
+.unlock ul{
+  list-style:none;text-align:left;max-width:380px;margin:0 auto 30px;
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px 26px;display:grid;gap:10px;
+}
+.unlock li{padding-left:28px;position:relative;font-weight:500}
+.unlock li::before{content:"🔓";position:absolute;left:0;font-size:.95rem}
+
+/* ---------- Form ---------- */
+.formstage{padding:44px 0 60px}
+.fcard{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:32px 28px;
+}
+.fcard h2{font-size:1.45rem;font-weight:700;margin-bottom:6px}
+.fcard>p{color:var(--ink-soft);font-size:.95rem;margin-bottom:22px}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.field input{
+  width:100%;padding:14px 16px;
+  border:2px solid var(--line);border-radius:12px;
+  font-family:inherit;font-size:1rem;background:var(--paper);color:var(--ink);
+  transition:border-color .15s;
+}
+.field input:focus{outline:none;border-color:var(--teal);background:var(--card)}
+.field input.invalid{border-color:var(--rojo)}
+.ferror{color:var(--rojo);font-size:.82rem;margin-top:5px;display:none}
+.privacy{font-size:.78rem;color:var(--ink-soft);margin-top:14px;text-align:center}
+
+/* ---------- Result ---------- */
+.result{padding:40px 0 70px}
+.verdict{
+  border-radius:var(--radius);padding:30px 26px;text-align:center;
+  color:#fff;margin-bottom:26px;box-shadow:var(--shadow);
+}
+.verdict.verde{background:linear-gradient(135deg,#2E9E5B,#237B47)}
+.verdict.ambar{background:linear-gradient(135deg,#DFA226,#B97F14)}
+.verdict.rojo{background:linear-gradient(135deg,#C94F3D,#A03426)}
+.verdict .emoji{font-size:2.2rem;display:block;margin-bottom:6px}
+.verdict h2{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;margin-bottom:6px}
+.verdict p{opacity:.94;max-width:420px;margin:0 auto}
+.verdict .tiempo{
+  display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);
+  border-radius:999px;padding:7px 18px;font-weight:600;font-size:.92rem;
+}
+
+.report{display:grid;gap:16px;margin-bottom:30px}
+.rcard{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px 24px;
+}
+.rcard h3{
+  font-size:1.05rem;font-weight:700;margin-bottom:12px;
+  display:flex;align-items:center;gap:9px;
+}
+.rcard h3 .ico{font-size:1.2rem}
+.rcard ul{list-style:none;display:grid;gap:9px}
+.rcard li{
+  padding-left:24px;position:relative;font-size:.95rem;color:var(--ink-soft);
+}
+.rcard li::before{content:"•";position:absolute;left:8px;color:var(--teal);font-weight:800}
+.rcard li strong{color:var(--ink)}
+
+.cta-final{
+  background:var(--ink);border-radius:var(--radius);
+  padding:32px 26px;text-align:center;color:#fff;
+}
+.cta-final h3{font-size:1.35rem;font-weight:700;margin-bottom:8px}
+.cta-final p{opacity:.85;font-size:.95rem;max-width:420px;margin:0 auto 20px}
+.cta-final .btn{background:#fff;color:var(--ink);box-shadow:none}
+.cta-final .btn:hover{background:var(--teal-soft);color:var(--teal-dark)}
+.dl-row{text-align:center;margin-bottom:30px}
+
+footer{
+  text-align:center;padding:26px 20px 40px;
+  color:var(--ink-soft);font-size:.78rem;
+}
+
+/* ---------- Print (checklist PDF) ---------- */
+@media print{
+  header,.hero,.quiz,.unlock,.formstage,.verdict,.cta-final,.dl-row,footer,.no-print{display:none!important}
+  body{background:#fff}
+  .stage{display:none}
+  #stageResult{display:block!important}
+  .rcard{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;margin-bottom:12px}
+  .print-title{display:block!important;font-family:'Bricolage Grotesque',serif;font-size:1.5rem;font-weight:800;margin:0 0 16px}
+}
+.print-title{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">§</div>
+      <div> SANBER Despacho Legal Familiar
+        <small>Baja California · Divorcios y sucesiones</small>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ETAPA 1 · HERO -->
+<section class="stage active" id="stageHero">
+  <div class="wrap hero">
+    <span class="eyebrow">Diagnóstico gratuito · 2 minutos</span>
+    <h1>Calcula tu nivel de <em>complejidad de divorcio</em></h1>
+    <p>Responde 8 preguntas rápidas y descubre si tu caso puede resolverse en meses… o necesita estrategia legal. Al final desbloqueas un reporte personalizado con checklist descargable.</p>
+
+    <div class="gauge-box" aria-hidden="true">
+      <svg viewBox="0 0 200 115" width="100%">
+        <path d="M15 105 A85 85 0 0 1 185 105" fill="none" stroke="#D9E1E4" stroke-width="16" stroke-linecap="round"/>
+        <path id="gaugeFill" d="M15 105 A85 85 0 0 1 185 105" fill="none" stroke="#0E7C7B" stroke-width="16" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+        <text id="gaugeText" x="100" y="92" text-anchor="middle" font-family="Bricolage Grotesque" font-size="30" font-weight="800" fill="#16232C">0%</text>
+      </svg>
+    </div>
+    <div class="gauge-label">Medidor de complejidad</div>
+
+    <p style="margin-top:26px"></p>
+    <button class="btn" onclick="startQuiz()">Comenzar mi diagnóstico →</button>
+    <div class="hero-meta">
+      <span>100% confidencial</span>
+      <span>Sin costo</span>
+      <span>Resultado inmediato</span>
+    </div>
+  </div>
+</section>
+
+<!-- ETAPA 2 · QUIZ -->
+<section class="stage" id="stageQuiz">
+  <div class="wrap quiz">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <div class="step-count" id="stepCount">Pregunta 1 de 8</div>
+    <div class="qcard">
+      <h2 id="qTitle"></h2>
+      <div class="opts" id="qOpts"></div>
+      <p class="qnote" id="qNote"></p>
+    </div>
+    <button class="back-link" id="backBtn" onclick="goBack()" style="display:none">← Regresar a la pregunta anterior</button>
+  </div>
+</section>
+
+<!-- ETAPA 4 · RECOMPENSA -->
+<section class="stage" id="stageUnlock">
+  <div class="wrap unlock">
+    <div class="unlock-badge">🏆</div>
+    <h2>¡Has desbloqueado tu reporte personalizado!</h2>
+    <p>Analizamos tus respuestas y preparamos un diagnóstico con:</p>
+    <ul>
+      <li>Riesgos legales detectados en tu caso</li>
+      <li>Tiempo aproximado del proceso</li>
+      <li>Documentos que necesitarás</li>
+      <li>Primeros pasos recomendados</li>
+      <li>Checklist descargable en PDF</li>
+    </ul>
+    <button class="btn" onclick="goTo('stageForm')">Ver mi reporte →</button>
+  </div>
+</section>
+
+<!-- ETAPA 5 · CAPTURA DE DATOS -->
+<section class="stage" id="stageForm">
+  <div class="wrap formstage">
+    <div class="fcard">
+      <h2>Un último paso 🔐</h2>
+      <p>Ingresa tu nombre, WhatsApp y correo para recibir tu diagnóstico completo.</p>
+
+      <div class="field">
+        <label for="fNombre">Nombre</label>
+        <input type="text" id="fNombre" placeholder="Tu nombre" autocomplete="name">
+        <div class="ferror" id="eNombre">Escribe tu nombre para continuar.</div>
+      </div>
+      <div class="field">
+        <label for="fWhats">WhatsApp</label>
+        <input type="tel" id="fWhats" placeholder="646 123 4567" autocomplete="tel" inputmode="tel">
+        <div class="ferror" id="eWhats">Ingresa un número de WhatsApp válido (10 dígitos).</div>
+      </div>
+      <div class="field">
+        <label for="fMail">Correo electrónico</label>
+        <input type="email" id="fMail" placeholder="tu@correo.com" autocomplete="email">
+        <div class="ferror" id="eMail">Ingresa un correo válido.</div>
+      </div>
+
+      <button class="btn" style="width:100%" onclick="submitForm()">Ver mi diagnóstico completo →</button>
+      <p class="privacy">Tus datos se usan únicamente para enviarte tu reporte y darte seguimiento. No compartimos tu información.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ETAPAS 3 y 6 · RESULTADO + REPORTE -->
+<section class="stage" id="stageResult">
+  <div class="wrap result">
+    <span class="print-title">Reporte de diagnóstico de divorcio · Checklist</span>
+
+    <div class="verdict" id="verdictBox">
+      <span class="emoji" id="vEmoji"></span>
+      <h2 id="vTitle"></h2>
+      <p id="vDesc"></p>
+      <span class="tiempo" id="vTiempo"></span>
+    </div>
+
+    <div class="report">
+      <div class="rcard">
+        <h3><span class="ico">⚠️</span> Riesgos legales detectados</h3>
+        <ul id="listRiesgos"></ul>
+      </div>
+      <div class="rcard">
+        <h3><span class="ico">📄</span> Documentos que necesitarás</h3>
+        <ul id="listDocs"></ul>
+      </div>
+      <div class="rcard">
+        <h3><span class="ico">🧭</span> Primeros pasos recomendados</h3>
+        <ul id="listPasos"></ul>
+      </div>
+    </div>
+
+    <div class="dl-row">
+      
+    </div>
+
+    <div class="cta-final">
+      <h3 id="ctaTitle">Según tus respuestas, tu caso requiere atención personalizada</h3>
+      <p>Un abogado familiar puede confirmar tu diagnóstico, revisar tus documentos y trazar la ruta más rápida para tu caso.</p>
+      <button class="btn" onclick="agendar()">📅 Agenda una valoración con un abogado familiar</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Este diagnóstico es informativo y no constituye asesoría legal formal. Cada caso se evalúa de manera individual.
+</footer>
+
+<script>
+/* ================= CONFIG ================= */
+// Cambia este número por el WhatsApp real del despacho (con código de país, sin espacios)
+const WHATSAPP_DESPACHO = "526461234567";
+
+// Pega aquí la URL de tu Apps Script de Google Sheets (termina en /exec)
+// Instrucciones: ver guía de conexión que acompaña este archivo
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxAf12p-Bu4_W9MhDRM1k0fN7PJGFfs-soIWKbJI4OjjgqIxwWcDiAE8TC1nj6i6haB7w/exec";
+
+const QUESTIONS = [
+  {
+    t:"¿Tienen hijos menores de edad?",
+    opts:[
+      {label:"Sí", pts:2, riesgo:"Custodia, convivencias y pensión de los menores deberán definirse ante el juez."},
+      {label:"No", pts:0}
+    ]
+  },
+  {
+    t:"¿En qué régimen están casados?",
+    note:"Aparece en su acta de matrimonio. Si no lo sabe, elija «No estoy seguro/a».",
+    opts:[
+      {label:"Sociedad conyugal", pts:2, riesgo:"En sociedad conyugal los bienes adquiridos durante el matrimonio deben liquidarse y repartirse."},
+      {label:"Bienes separados", pts:0},
+      {label:"No estoy seguro/a", pts:1, riesgo:"Será necesario revisar el acta de matrimonio para confirmar el régimen patrimonial."}
+    ]
+  },
+  {
+    t:"¿Existe una propiedad en común?",
+    opts:[
+      {label:"Casa", pts:2, riesgo:"Una casa en común requiere acuerdo o liquidación: escrituras, avalúo y posible venta o adjudicación."},
+      {label:"Auto", pts:1, riesgo:"Los vehículos en común deben incluirse en el convenio de división de bienes."},
+      {label:"Negocio", pts:3, riesgo:"Un negocio en común es de los puntos más delicados: valuación, participación y operación futura."},
+      {label:"Ninguna", pts:0}
+    ]
+  },
+  {
+    t:"¿Ambos están de acuerdo en divorciarse?",
+    opts:[
+      {label:"Sí", pts:0},
+      {label:"No", pts:3, riesgo:"Sin acuerdo mutuo, el divorcio se tramita de forma unilateral (incausada) y puede haber juicio en temas accesorios."},
+      {label:"No estoy seguro/a", pts:1, riesgo:"La falta de acuerdo puede alargar el proceso; conviene definir la estrategia antes de iniciar."}
+    ]
+  },
+  {
+    t:"¿Existe violencia familiar?",
+    note:"Tu respuesta es confidencial. Si estás en riesgo, un abogado puede orientarte sobre medidas de protección.",
+    opts:[
+      {label:"Sí", pts:3, riesgo:"La violencia familiar amerita medidas de protección urgentes y cambia por completo la estrategia legal."},
+      {label:"No", pts:0},
+      {label:"Prefiero no responder", pts:1, riesgo:"Cualquier antecedente de violencia debe comentarse en privado con el abogado antes de iniciar."}
+    ]
+  },
+  {
+    t:"¿Hay pensión alimenticia involucrada?",
+    opts:[
+      {label:"Sí", pts:2, riesgo:"La pensión alimenticia debe fijarse por convenio o por el juez, con base en ingresos comprobables."},
+      {label:"No", pts:0}
+    ]
+  },
+  {
+    t:"¿Hace cuánto se separaron?",
+    opts:[
+      {label:"Menos de 6 meses", pts:1},
+      {label:"Más de un año", pts:0},
+      {label:"Aún vivimos juntos", pts:1, riesgo:"Vivir bajo el mismo techo durante el proceso requiere acuerdos prácticos (gastos, convivencia, uso del domicilio)."}
+    ]
+  },
+  {
+    t:"¿Se casó en Baja California?",
+    opts:[
+      {label:"Sí", pts:0},
+      {label:"No", pts:2, riesgo:"Al haberse casado fuera de Baja California, habrá trámites adicionales de competencia y registro del divorcio."}
+    ]
+  }
+];
+
+/* ================= STATE ================= */
+let current = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+
+/* ================= NAV ================= */
+function goTo(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function startQuiz(){
+  current = 0;
+  goTo('stageQuiz');
+  renderQuestion();
+}
+function goBack(){
+  if(current>0){ current--; renderQuestion(); }
+}
+
+/* ================= QUIZ ================= */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+
+  const pct = Math.round((current/total)*100);
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('stepCount').textContent = `Pregunta ${current+1} de ${total}`;
+
+  document.getElementById('qTitle').textContent = q.t;
+  document.getElementById('qNote').textContent = q.note || '';
+  document.getElementById('backBtn').style.display = current>0 ? 'inline' : 'none';
+
+  const box = document.getElementById('qOpts');
+  box.innerHTML = '';
+  q.opts.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt' + (answers[current]===i ? ' picked' : '');
+    b.innerHTML = `<span class="dot">${answers[current]===i?'✓':''}</span><span>${o.label}</span>`;
+    b.onclick = ()=>pick(i);
+    box.appendChild(b);
+  });
+}
+function pick(i){
+  answers[current] = i;
+  renderQuestion(); // mostrar selección
+  setTimeout(()=>{
+    if(current < QUESTIONS.length-1){
+      current++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 320);
+}
+function finishQuiz(){
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+  setTimeout(()=>goTo('stageUnlock'), 450);
+}
+
+/* ================= SCORE ================= */
+function computeResult(){
+  let score = 0;
+  const riesgos = [];
+  QUESTIONS.forEach((q,qi)=>{
+    const a = answers[qi];
+    if(a===null) return;
+    const o = q.opts[a];
+    score += o.pts;
+    if(o.riesgo) riesgos.push(o.riesgo);
+  });
+
+  let nivel;
+  if(score <= 3) nivel = 'verde';
+  else if(score <= 8) nivel = 'ambar';
+  else nivel = 'rojo';
+
+  return {score, nivel, riesgos};
+}
+
+const VERDICTS = {
+  verde:{
+    emoji:'🟢', titulo:'Caso sencillo',
+    desc:'Probabilidad alta de un divorcio rápido, sin mayores complicaciones.',
+    tiempo:'Tiempo estimado: 2 a 4 meses',
+    cta:'Tu caso puede avanzar rápido — no lo dejes enfriar'
+  },
+  ambar:{
+    emoji:'🟡', titulo:'Caso intermedio',
+    desc:'Hay algunos factores que pueden requerir negociación entre las partes.',
+    tiempo:'Tiempo estimado: 4 a 8 meses',
+    cta:'Según tus respuestas, tu caso requiere atención personalizada'
+  },
+  rojo:{
+    emoji:'🔴', titulo:'Caso complejo',
+    desc:'Existen elementos que podrían requerir estrategia legal y representación en juicio.',
+    tiempo:'Tiempo estimado: se define con tu abogado',
+    cta:'Tu caso necesita estrategia legal desde el primer paso'
+  }
+};
+
+const DOCS_BASE = [
+  '<strong>Acta de matrimonio</strong> (copia certificada reciente)',
+  '<strong>Identificación oficial</strong> de ambos cónyuges',
+  '<strong>CURP</strong> y comprobante de domicilio'
+];
+const PASOS_BASE = [
+  'Reúne tus documentos básicos (acta de matrimonio, identificaciones).',
+  'Define qué acuerdos ya existen y cuáles faltan por negociar.',
+  'Agenda una valoración con un abogado familiar para confirmar tu estrategia.'
+];
+
+function buildReport(){
+  const r = computeResult();
+  const v = VERDICTS[r.nivel];
+
+  const box = document.getElementById('verdictBox');
+  box.className = 'verdict ' + r.nivel;
+  document.getElementById('vEmoji').textContent = v.emoji;
+  document.getElementById('vTitle').textContent = v.titulo;
+  document.getElementById('vDesc').textContent = v.desc;
+  document.getElementById('vTiempo').textContent = v.tiempo;
+  document.getElementById('ctaTitle').textContent = v.cta;
+
+  // Riesgos
+  const lr = document.getElementById('listRiesgos');
+  lr.innerHTML = '';
+  const riesgos = r.riesgos.length ? r.riesgos :
+    ['No detectamos riesgos mayores. Aun así, un convenio bien redactado evita problemas futuros.'];
+  riesgos.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; lr.appendChild(li); });
+
+  // Documentos
+  const docs = [...DOCS_BASE];
+  if(answers[0]===0) docs.push('<strong>Actas de nacimiento</strong> de los hijos menores');
+  if(answers[2]!==null && QUESTIONS[2].opts[answers[2]].label!=='Ninguna')
+    docs.push('<strong>Escrituras, facturas o documentos</strong> de los bienes en común');
+  if(answers[5]===0) docs.push('<strong>Comprobantes de ingresos</strong> (para fijar pensión alimenticia)');
+  if(answers[7]===1) docs.push('<strong>Acta de matrimonio del estado donde se casó</strong> (para trámites de competencia)');
+  const ld = document.getElementById('listDocs');
+  ld.innerHTML = '';
+  docs.forEach(t=>{ const li=document.createElement('li'); li.innerHTML=t; ld.appendChild(li); });
+
+  // Pasos
+  const pasos = [...PASOS_BASE];
+  if(answers[4]===0) pasos.unshift('Si existe violencia, prioriza tu seguridad: pregunta a tu abogado por medidas de protección.');
+  const lp = document.getElementById('listPasos');
+  lp.innerHTML = '';
+  pasos.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; lp.appendChild(li); });
+
+  return r;
+}
+
+/* ================= FORM ================= */
+function submitForm(){
+  const nombre = document.getElementById('fNombre');
+  const whats  = document.getElementById('fWhats');
+  const mail   = document.getElementById('fMail');
+  let ok = true;
+
+  const check = (input, errId, valid)=>{
+    input.classList.toggle('invalid', !valid);
+    document.getElementById(errId).style.display = valid ? 'none':'block';
+    if(!valid) ok = false;
+  };
+
+  check(nombre,'eNombre', nombre.value.trim().length >= 2);
+  check(whats,'eWhats', whats.value.replace(/\D/g,'').length >= 10);
+  check(mail,'eMail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim()));
+
+  if(!ok) return;
+
+  // Envío del lead a Google Sheets (Apps Script)
+  const r = computeResult();
+  const lead = {
+    fecha: new Date().toLocaleString('es-MX',{timeZone:'America/Tijuana'}),
+    nombre: nombre.value.trim(),
+    whatsapp: whats.value.replace(/\D/g,''),
+    correo: mail.value.trim(),
+    resultado: VERDICTS[r.nivel].titulo,
+    puntaje: r.score,
+    respuestas: QUESTIONS.map((q,i)=> answers[i]!==null ? q.opts[answers[i]].label : '')
+  };
+
+  if(GOOGLE_SHEET_URL.startsWith('https://')){
+    fetch(GOOGLE_SHEET_URL, {
+      method:'POST',
+      mode:'no-cors', // necesario para Apps Script; el envío llega aunque no haya respuesta legible
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(lead)
+    }).catch(err=>console.error('No se pudo guardar el lead:', err));
+  } else {
+    console.warn('GOOGLE_SHEET_URL sin configurar. Lead:', lead);
+  }
+
+  buildReport();
+  goTo('stageResult');
+}
+
+/* ================= CTA ================= */
+function agendar(){
+  const r = computeResult();
+  const msg = encodeURIComponent(
+    `Hola, completé el quiz de divorcio y mi resultado fue: ${VERDICTS[r.nivel].titulo}. Quiero agendar una valoración con un abogado familiar.`
+  );
+  window.open(`https://wa.me/${WHATSAPP_DESPACHO}?text=${msg}`,'_blank');
+}
+
+/* ================= GAUGE DEMO (hero) ================= */
+(function(){
+  const fill = document.getElementById('gaugeFill');
+  const txt = document.getElementById('gaugeText');
+  const TOTAL = 267;
+  let p = 0, dir = 1;
+  const colors = ['#2E9E5B','#DFA226','#C94F3D'];
+  setInterval(()=>{
+    p += dir*2;
+    if(p>=100){p=100;dir=-1} if(p<=0){p=0;dir=1}
+    fill.style.strokeDashoffset = TOTAL - (TOTAL*p/100);
+    fill.style.stroke = p<40?colors[0]:p<75?colors[1]:colors[2];
+    txt.textContent = p+'%';
+  }, 60);
+})();
+</script>
+</body>
+</html>
